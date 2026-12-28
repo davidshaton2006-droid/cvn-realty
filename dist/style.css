@@ -176,3 +176,107 @@ dialog #close{width:42px}
 }
 @media(min-width:701px) and (max-width:1000px){.hero>.outcome{left:48%;right:auto}}
 @media(max-width:700px){.hero .photos{height:90cqw}.hero .controls{margin-top:76cqw}.hero .outcome{right:auto;left:6cqw}}
+
+/* Навигация и контакты */
+.skip{position:fixed;top:-150px;left:8px;z-index:20;background:var(--ink);color:var(--bg);padding:12px}
+.skip:focus{top:8px}
+.office{margin:4vw 0 0}.office h1{font-size:clamp(28px,5vw,74px);transform:none}
+.office+#contacts{margin-top:30px}
+#contacts .map{display:inline-block;text-decoration:underline;text-underline-offset:4px;padding-block:6px;margin-bottom:8px}
+#contacts>div{min-width:0;overflow-wrap:anywhere}
+.dock[hidden],.dock:has(~dialog[open]),body:has(.callback input:focus) .dock{display:none}
+body:has(dialog[open]) .dock{display:none}
+#mainnav a:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:850px){
+ header{height:68px;gap:8px}
+ header .brand{margin-right:auto;min-width:0;line-height:1.15}
+ header .outline,#menu,#theme{height:44px;width:44px;min-width:44px;padding:0;flex-shrink:0}
+ header .outline{font-size:0;gap:0}
+ header .outline svg{width:20px}
+ #mainnav{top:calc(100% - 1px);max-height:calc(100svh - 76px);overflow:auto;padding:10px 20px;gap:0;background:var(--bg);border:1px solid var(--line)}
+ #mainnav a{width:100%;padding-block:14px;font-size:18px}
+ #mainnav a:after{bottom:3px}
+ #menu[aria-expanded=true] i:first-child{transform:translateY(4px) rotate(45deg)}
+ #menu[aria-expanded=true] i:last-child{transform:translateY(-4px) rotate(-45deg)}
+}
+@media(max-width:760px){
+ html{scroll-padding-top:12px;scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+ body{width:min(94%,620px);padding-top:env(safe-area-inset-top)}
+ main,section,.columns>*,.cases>*,.facts>*{min-width:0}
+ .hero,.lead{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"copy copy" "photo photo" "result actions";gap:0;isolation:isolate;border-radius:20px;background:var(--blue);overflow:hidden;touch-action:pan-y}
+ .hero .copy,.lead>div:first-child{grid-area:copy;position:relative;width:auto;padding:clamp(18px,5vw,28px);overflow:visible}
+ .hero .geo{font-size:14px;line-height:1.35;gap:6px;margin:0 0 13px}.geo svg{height:18px;width:18px}
+ .hero .copy h1,.lead h1,.lead.inner h1{font-size:clamp(24px,8.65vw,52px);line-height:1.03;letter-spacing:-.043em;width:auto;transform:none;max-width:100%;overflow-wrap:break-word;margin:0}
+ .lead.inner .parent{margin:0 0 14px;display:inline-block}
+ .hero .copy p,.lead>div:first-child p{font-size:clamp(16px,4.2vw,20px);line-height:1.32;width:auto;max-width:32em;min-height:0;margin:12px 0 16px}
+ .hero .copy p{min-height:3.96em}
+ .hero .pill,.lead .pill{height:auto;min-height:46px;font-size:14px;padding:12px 18px;line-height:1.2}
+ .hero .heroCall{display:none}
+ .hero .photos,.lead>img{grid-area:photo;position:relative;display:block;inset:auto;z-index:0;clip-path:none;aspect-ratio:3/2;width:100%;height:auto;min-height:0;align-self:start;object-fit:cover;overflow:hidden}
+ .hero .photos img,.hero .photos img:first-child{inset:0;object-position:50% 50%}
+ .hero .outcome,.lead>.outcome,.hero .controls{position:static;inset:auto;grid-area:result;margin:0;align-self:stretch;width:auto;min-width:0;border-radius:0;background:var(--surface);color:var(--ink);box-shadow:none;padding:14px 0 16px 16px}
+ .lead>.outcome{grid-column:1/-1;padding-right:16px}
+ .hero .outcome .caption span,.lead .outcome .caption span{color:inherit}
+ .outcome .caption{font-size:14px;gap:6px;flex-wrap:wrap}
+ .outcome .caption small{font-size:12px;margin:0 0 0 3px;padding-left:8px;border-left:1px solid var(--line)}
+ .outcome .caption svg{width:19px;height:19px}
+ .hero .outcome b,.lead .outcome b{font-size:clamp(19px,5vw,26px);margin:7px 0 3px;overflow-wrap:break-word}
+ .hero[data-slide="0"] .outcome b,.hero:not([data-slide]) .outcome b,.lead .outcome b{font-size:clamp(22px,6.6vw,32px)}
+ .outcome .reason{font-size:14px;line-height:1.25}
+ .hero .controls{grid-area:actions;flex-direction:row;align-content:center;justify-content:center;flex-wrap:wrap;gap:5px;width:120px;padding:12px 12px 12px 8px;text-shadow:none;font-size:13px;font-weight:600;line-height:1.3}
+ .hero .controls:before{display:none}
+ .hero .controls button{width:46px;height:46px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:none}
+ .hero .controls button:last-of-type{background:var(--blue);color:white;border-color:var(--blue)}
+ .hero .controls button:active{transform:scale(.92)}
+ .hero .controls #count{margin:0}.hero .track{width:47px;background:var(--line)}.hero .track i{background:var(--blue)}
+ .art{height:24px;margin:0 0 6px}
+ .facts{gap:16px 14px}.facts b{margin-bottom:5px}.facts>div{padding-top:12px}
+ .facts>div{font-size:14px;line-height:1.3}
+ #quick{margin-top:22px;border-radius:18px}
+ .block,.split,#contacts,.region{margin:48px 0 0}
+ .columns,.duo,.cases,.places,.split,.links{gap:16px}
+ #quiz{grid-template-columns:minmax(0,1fr);gap:20px;padding:22px 18px}
+ .illustrated,.story,#price{gap:0;grid-template-columns:minmax(0,1fr)}
+ .illustrated .cover h2,.illustrated>div:last-child,#price .calc,.priceCopy,.story>div{padding-inline:20px}
+ h2,.columns h2,#quiz h2,.priceCopy h2,.illustrated .cover h2,.story h2,#contacts h2,.split h2,.block h2{font-size:clamp(23px,6.65vw,34px);line-height:1.09;overflow-wrap:break-word}
+ .illustrated .cover,.story,.story>div{min-width:0}
+ .priceCopy{min-height:290px;padding-top:74px}
+ .cases{gap:10px}.cases>a{padding:18px}.cases>a h3{font-size:22px}
+ .cases>a:before{margin-bottom:12px}.cases>a p{margin:8px 0 5px}
+ .cases>a span{padding:7px 0;font-size:15px}
+ .columns article{padding:16px 0}.columns article p,.columns p,.split p,details,.route li,.cases>a p,.duo p,.story p,#contacts p{font-size:16px}
+ .columns article h3,.route h3{font-size:20px}
+ .more,.links a,.city,#steps .prev,summary{min-height:44px;align-content:center}
+ .city{margin:0 4px 8px 0}.places{gap:18px}
+ summary{align-items:center;font-size:18px;line-height:1.24}
+ details{padding:12px 0}
+ #contacts .number{font-size:clamp(22px,6vw,30px)}
+ #contacts>div:last-child p{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin:10px 0}
+ #contacts>div:last-child p a{padding:12px 0}
+ #contacts .pill,.entry .pill,.links .pill{height:auto;min-height:48px;padding-block:12px;white-space:normal}
+ .callback .numberField,.callback .pill{min-width:0;width:100%}
+ .callback .entry{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .discount{grid-template-columns:minmax(0,1fr) minmax(0,auto);font-size:14px;gap:6px 8px}
+ .discount strong{max-width:45vw;text-align:right}
+ #price .calc b{font-size:clamp(21px,6vw,32px)}
+ dialog{width:min(94%,440px);padding:34px 20px 24px;max-height:90dvh;overscroll-behavior:contain}
+ dialog h2{font-size:clamp(21px,6vw,28px)}
+ #close{height:44px;right:4px;top:2px}
+ .dock{padding:8px max(3%,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(3%,env(safe-area-inset-left));box-shadow:0 -4px 25px #0001}
+ .dock>*{min-width:0;text-align:center;padding:6px;line-height:1.18}
+ footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;padding-top:18px;font-size:14px}
+ footer a:first-child{grid-column:span 2}footer a{padding-block:12px}
+}
+@media(max-width:370px){
+ header{gap:3px;height:60px}.brand{font-size:0;gap:0}
+ .hero .controls{width:105px;padding:10px 7px;gap:3px}.hero .controls button{width:44px;height:44px}
+ .hero .outcome{padding-left:12px}.hero .outcome .caption{font-size:13px;gap:4px}
+ .hero .outcome .caption small{padding-left:4px}.hero .outcome .reason{font-size:13px}
+}
+@media(max-width:760px) and (max-height:700px){
+ .hero .copy{padding:14px 16px}.hero .geo{margin-bottom:8px}
+ .hero .copy p{margin:8px 0 12px;min-height:0}
+ .hero .photos{aspect-ratio:1.72}.hero .photos img,.hero .photos img:first-child{object-position:center 14%}
+ .hero .outcome{padding-block:10px}
+}
+@media(min-width:761px) and (max-width:920px){.hero .copy h1{font-size:4.85cqw}.hero .copy p{max-width:40cqw}}

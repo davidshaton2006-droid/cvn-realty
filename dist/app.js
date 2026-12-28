@@ -14,11 +14,11 @@ const slideTopics=['Срочный выкуп недвижимости','Вык�
 const outcomes=[["Поступление", "+3 527 000 ₽", "Продажа квартиры"], ["Расчёт с кредитором", "Долг погашен", "Остаток переведён продавцу"], ["Платёж в банк", "Ипотека закрыта", "Получено подтверждение банка"], ["Сроки согласованы", "Даты закреплены", "Расчёт до переезда"], ["Осмотр завершён", "Цена согласована", "Квартира продана без ремонта"], ["Расчёт завершён", "Деньги получены", "Каждому владельцу — его доля"]];
 let idx=0,x,y; if($('.hero')){const slides=[
 [$('h1').innerHTML,$('.copy p').innerHTML],
-['Выкуп квартиры<br>с долгами','Расскажите о сумме задолженности и сроках продажи. Обсудим порядок расчётов по сделке.'],
-['Выкуп жилья<br>с ипотекой','Согласуем порядок расчётов с банком и сумму, которая останется вам после погашения кредита.'],
-['Продажа<br>к переезду','Обсудим дату платежа за новое жильё и согласуем, когда вы сможете передать ключи.'],
-['Выкуп без<br>ремонта','Оценим квартиру в текущем состоянии. Не придётся тратиться на ремонт перед продажей.'],
-['Наследство<br>и раздел','Обсудим условия с собственниками и согласуем, как каждый получит деньги за свою долю.']
+['Выкуп квартиры<br>с долгами','Согласуем выплаты кредиторам и сумму, которая останется вам.'],
+['Выкуп жилья<br>с ипотекой','Обсудим платёж банку и расчёт с вами после погашения кредита.'],
+['Продажа<br>к переезду','Согласуем даты оплаты и передачи ключей с учётом переезда.'],
+['Выкуп без<br>ремонта','Оценим квартиру как есть. Делать ремонт перед продажей не нужно.'],
+['Наследство<br>и раздел','Согласуем с владельцами, как каждый получит деньги за свою долю.']
 ];
 function change(delta){
  idx=(idx+delta+slides.length)%slides.length;
@@ -45,22 +45,34 @@ const menu=()=>$('#menu').setAttribute('aria-expanded',$('nav').classList.toggle
 $('#menu').onclick=menu;
 document.addEventListener('click',e=>{if($('nav.open')&&!e.target.closest('#menu'))menu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav.open'))menu()});
-function active(){$$('nav a').forEach(a=>a.classList.toggle('active',location.hash==='#contacts'?a.hash==='#contacts':(!a.hash && a.pathname===(location.pathname.endsWith('/')?location.pathname+'index.html':location.pathname))))}
-window.onhashchange=active;active();
+function active(){
+ const current=location.pathname.split('/').pop().replace(/\.html$/,'')||'index';
+ const section=['index','kontakty','investoram'].includes(current)?current:'vykup';
+ $$('nav a').forEach(a=>{
+  const key=a.pathname.split('/').pop().replace(/\.html$/,'')||'index';
+  a.classList.toggle('active',key===section);
+  if(current===key)a.setAttribute('aria-current','page')
+ })
+}
+active();
 const dlg=$('dialog'), modalForm=dlg.querySelector('form');
 const page=location.pathname.split('/').pop().split('.')[0]||'index';
-const topics={index:'Срочный выкуп недвижимости',vykup:'Срочный выкуп недвижимости',srochno:'Срочная продажа недвижимости',investoram:'Инвестиции в недвижимость',arest:'Продажа с арестом или обременением',nasledstvo:'Наследство и раздел имущества',ipoteka:'Выкуп жилья с ипотекой',pereezd:'Продажа к переезду',dolgi:'Выкуп недвижимости с долгами',raschet:'Расчёт цены выкупа'};
+const topics={kontakty:'Консультация по выкупу недвижимости',index:'Срочный выкуп недвижимости',vykup:'Срочный выкуп недвижимости',srochno:'Срочная продажа недвижимости',investoram:'Инвестиции в недвижимость',arest:'Продажа с арестом или обременением',nasledstvo:'Наследство и раздел имущества',ipoteka:'Выкуп жилья с ипотекой',pereezd:'Продажа к переезду',dolgi:'Выкуп недвижимости с долгами',raschet:'Расчёт цены выкупа'};
 const pageTopic=topics[page]||topics.index;
+function signalGoal(event,placement){
+ if(typeof window==='undefined')return;
+ try{(window.dataLayer=window.dataLayer||[]).push({event,placement})}catch{}
+}
 function context(button){
  const block=button.closest('section')?.id;
  let topic=pageTopic,detail='';
- if(button.closest('.hero')||block==='quick')topic=slideTopics[idx];
+ if(button.closest('.hero')||block==='quick'||(page==='index'&&button.closest('.dock')))topic=slideTopics[idx];
  if(block==='geo')detail=button.classList.contains('city')?'Город — '+button.textContent:'Другой населённый пункт';
  if(block==='price')detail='Консультация по расчёту стоимости';
  return {topic,detail};
 }
 function openLead(topic,detail=''){
- if(modalForm.dataset.busy)return;
+ if(modalForm.dataset.busy){dlg.showModal();return}
  modalForm.classList.remove('done');
  modalForm.querySelector('.response').replaceChildren();
  modalForm.dataset.topic=topic;modalForm.dataset.detail=detail;
@@ -68,7 +80,7 @@ function openLead(topic,detail=''){
  dlg.showModal();modalForm.elements.phone.focus();
 }
 $$('[data-start]').forEach(button=>button.onclick=()=>{
- const {topic,detail}=context(button);openLead(topic,detail)
+ const {topic,detail}=context(button);signalGoal('cvn_form_open',button.closest('.dock')?'dock':'content');openLead(topic,detail)
 });
 $('#close').onclick=()=>dlg.close();
 dlg.onclick=e=>{if(e.target===dlg&&!dlg.matches(':hover'))dlg.close()};
@@ -112,9 +124,9 @@ $$('.callback').forEach(form=>{
    if(res.headers.get('content-type')?.includes('application/json')){
     const data=await res.json();if(data.ok===false||data.success===false||data.error)throw Error()
    }
-   form.classList.add('done');input.value='';status.textContent='Заявка принята. Специалист ЦВН перезвонит вам по указанному номеру.';
+   form.classList.add('done');input.value='';signalGoal('cvn_lead_success',form===modalForm?'dialog':'inline');status.textContent='Заявка принята. Специалист ЦВН перезвонит вам по указанному номеру.';
   }catch{
-   status.innerHTML='Не удалось подтвердить отправку. <a href="tel:+79884250085">Позвоните в ЦВН</a> или <a href="https://t.me/cvn_estate">напишите в Telegram</a>.'
+   signalGoal('cvn_lead_error',form===modalForm?'dialog':'inline');status.innerHTML='Не удалось подтвердить отправку. <a href="tel:+79884250085">Позвоните в ЦВН</a> или <a href="https://t.me/cvn_estate">напишите в Telegram</a>.'
   }finally{clearTimeout(timer);delete form.dataset.busy;button.disabled=false;input.disabled=false;button.textContent=label}
  }
 });
@@ -188,3 +200,27 @@ if(calc){
   el.onblur=()=>{if(el.value)el.value=fmt(amount(el));update()}
  });
 }
+
+const dock=$('.dock'),first=$('main section');
+const mobile=matchMedia('(max-width:760px)');
+function syncDock(){
+ const activeField=document.activeElement?.matches('input,textarea,select');
+ const pastHero=first.getBoundingClientRect().bottom<=0;
+ const contacts=$('#contacts').getBoundingClientRect();
+ dock.hidden=!mobile.matches||!pastHero||activeField||dlg.open||$('nav.open')!==null||contacts.top<innerHeight-60;
+}
+let queued=false;
+function refreshDock(){
+ if(queued)return;
+ queued=true;requestAnimationFrame(()=>{queued=false;syncDock()})
+}
+for(const type of ['scroll','resize','pageshow','focusin','focusout','click','keydown'])window.addEventListener(type,refreshDock,{passive:true});
+dlg.addEventListener('close',refreshDock);
+syncDock();
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href]');if(!a)return;
+ const placement=a.closest('.dock')?'dock':a.closest('header')?'header':'content';
+ if(a.protocol==='tel:')signalGoal('cvn_call_click',placement);
+ if(['t.me','max.ru','www.avito.ru'].includes(a.hostname))signalGoal('cvn_message_click',a.hostname);
+ if(a.hostname==='yandex.ru')signalGoal('cvn_map_click',placement)
+});
