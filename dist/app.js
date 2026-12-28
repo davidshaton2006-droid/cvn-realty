@@ -1,11 +1,28 @@
 const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
+const theme=$('#theme'),root=document.documentElement;
+function syncTheme(){
+ const next=root.dataset.theme==='dark'?'Включить светлую тему':'Включить тёмную тему';
+ theme.title=next;theme.setAttribute('aria-label',next)
+}
+theme.onclick=()=>{
+ root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
+ try{localStorage.setItem('cvn-theme',root.dataset.theme)}catch{}
+ syncTheme()
+};
+syncTheme();
+const slideTopics=['Срочный выкуп недвижимости','Выкуп квартиры с долгами','Выкуп жилья с ипотекой','Продажа к переезду','Выкуп без ремонта','Наследство и раздел имущества'];
 let idx=0,x,y; if($('.hero')){const slides=[
 [$('h1').innerHTML,$('.copy p').innerHTML],
 ['Выкуп квартиры<br>с долгами','Расскажите о сумме задолженности и сроках продажи. Обсудим порядок расчётов по сделке.'],
-['Выкуп жилья<br>с ипотекой','Обсудим остаток долга перед банком и порядок снятия обременения.']
+['Выкуп жилья<br>с ипотекой','Согласуем порядок расчётов с банком и сумму, которая останется вам после погашения кредита.'],
+['Продажа<br>к переезду','Обсудим дату платежа за новое жильё и согласуем, когда вы сможете передать ключи.'],
+['Выкуп без<br>ремонта','Оценим квартиру в текущем состоянии. Не придётся тратиться на ремонт перед продажей.'],
+['Наследство<br>и раздел','Обсудим условия с собственниками и согласуем, как каждый получит деньги за свою долю.']
 ];
 function change(delta){
- idx=(idx+delta+3)%3;
+ idx=(idx+delta+slides.length)%slides.length;
+ $('.hero').dataset.slide=idx;
+ const quick=$('#quick form');if(!quick.dataset.busy&&quick.classList.contains('done')){quick.classList.remove('done');quick.querySelector('.response').replaceChildren()}
  $$('.photos img').forEach((el,i)=>el.classList.toggle('show',idx===i));
  $('#count').textContent='0'+(idx+1);
  $('.track i').style.transform='translateX('+idx*100+'%)';
@@ -23,23 +40,77 @@ document.addEventListener('click',e=>{if($('nav.open')&&!e.target.closest('#menu
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav.open'))menu()});
 function active(){$$('nav a').forEach(a=>a.classList.toggle('active',location.hash==='#contacts'?a.hash==='#contacts':(!a.hash && a.pathname===(location.pathname.endsWith('/')?location.pathname+'index.html':location.pathname))))}
 window.onhashchange=active;active();
-const dlg=$('dialog'),f=$('form'),sel=$('select'),res=$('#result');
-function setup(){
- let i=sel.selectedIndex;
- $('#title').textContent=i===3?'Инвесторам':'Оценка объекта';
- $('#hint').textContent=['Укажите площадь и желаемую дату продажи.','Укажите площадь, вид долга и примерную сумму задолженности.','Укажите площадь и вид обременения, например ипотеку.','Расскажите, какие объекты вы рассматриваете.','Укажите количество собственников и площадь объекта.','Укажите площадь и желаемую дату переезда.','Укажите площадь и остаток по ипотеке.'][i];
- $('#info').innerHTML=(i===3?'Ваши пожелания':'Об объекте')+'<textarea name="info" required maxlength="600" rows="3" placeholder="'+['Квартира, 48 м², продать до конца месяца','Квартира, 56 м², долг по ЖКУ 80 000 ₽','Квартира, 72 м², в ипотеке','Интересуют квартиры в центре города','Дом, 90 м², три собственника','Квартира, 50 м², переезд в мае','Дом, 100 м², ипотека'][i]+'"></textarea>';
+const dlg=$('dialog'), modalForm=dlg.querySelector('form');
+const page=location.pathname.split('/').pop().split('.')[0]||'index';
+const topics={index:'Срочный выкуп недвижимости',vykup:'Срочный выкуп недвижимости',srochno:'Срочная продажа недвижимости',investoram:'Инвестиции в недвижимость',arest:'Продажа с арестом или обременением',nasledstvo:'Наследство и раздел имущества',ipoteka:'Выкуп жилья с ипотекой',pereezd:'Продажа к переезду',dolgi:'Выкуп недвижимости с долгами',raschet:'Расчёт цены выкупа'};
+const pageTopic=topics[page]||topics.index;
+function context(button){
+ const block=button.closest('section')?.id;
+ let topic=pageTopic,detail='';
+ if(button.closest('.hero')||block==='quick')topic=slideTopics[idx];
+ if(block==='geo')detail=button.classList.contains('city')?'Город — '+button.textContent:'Другой населённый пункт';
+ if(block==='price')detail='Консультация по расчёту стоимости';
+ return {topic,detail};
 }
-sel.onchange=setup;
-$('#back').onclick=()=>{res.hidden=true;f.hidden=false;$('#copy').textContent='Скопировать текст'};
-$$('[data-start]').forEach(b=>b.onclick=()=>{if(b.classList.contains('city')) f.elements.city.value=b.textContent;sel.selectedIndex=Number(b.dataset.start||[0,1,6][idx]);setup();$('#back').click();dlg.showModal()});
+function openLead(topic,detail=''){
+ if(modalForm.dataset.busy)return;
+ modalForm.classList.remove('done');
+ modalForm.querySelector('.response').replaceChildren();
+ modalForm.dataset.topic=topic;modalForm.dataset.detail=detail;
+ $('#topic').textContent=topic+(detail&&detail.startsWith('Город')?' · '+detail:'');
+ dlg.showModal();modalForm.elements.phone.focus();
+}
+$$('[data-start]').forEach(button=>button.onclick=()=>{
+ const {topic,detail}=context(button);openLead(topic,detail)
+});
 $('#close').onclick=()=>dlg.close();
 dlg.onclick=e=>{if(e.target===dlg&&!dlg.matches(':hover'))dlg.close()};
-f.onsubmit=e=>{e.preventDefault();$('#title').textContent='Ваше обращение';$('#result textarea').value='Здравствуйте! Меня интересует '+sel.value.toLowerCase()+'. Город — '+f.elements.city.value.trim()+'. '+f.elements.info.value.trim()+[f.elements.person.value,f.elements.phone.value].filter(Boolean).map(v=>'\n'+v).join('');res.hidden=false;f.hidden=true};
-$('#back').addEventListener('click',()=>{$('#title').textContent=sel.selectedIndex===3?'Инвесторам':'Оценка объекта'});
-$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#result textarea').value);$('#copy').textContent='Текст скопирован'}catch{$('#result textarea').select();$('#copy').textContent='Скопируйте выделенный текст'}};
-function mail(){ $('#send').href='mailto:89884250085x@gmail.com?subject='+encodeURIComponent(sel.value)+'&body='+encodeURIComponent($('#result textarea').value) }
-f.addEventListener('submit',mail);$('#result textarea').oninput=mail;
+function phoneDigits(raw){
+ let digits=raw.replace(/\D/g,'');
+ if((digits.length===11&&/^[78]/.test(digits))||raw.trim().startsWith('+7'))digits=digits.slice(1);
+ return digits
+}
+function formatPhone(d){
+ return (d.length?'('+d.slice(0,3):'')+(d.length>3?') '+d.slice(3,6):'')+(d.length>6?'-'+d.slice(6,8):'')+(d.length>8?'-'+d.slice(8):'')
+}
+$$('.callback').forEach(form=>{
+ const input=form.elements.phone,button=form.querySelector('button'),status=form.querySelector('.response');
+ const label=button.textContent;
+ input.oninput=()=>{
+  const pos=input.selectionStart,raw=input.value;
+  const before=phoneDigits(raw.slice(0,pos)).length;
+  input.value=formatPhone(phoneDigits(raw).slice(0,10));
+  if(pos<raw.length){const next=formatPhone(phoneDigits(input.value).slice(0,before)).length;input.setSelectionRange(next,next)}
+  input.removeAttribute('aria-invalid');status.replaceChildren()
+ };
+ input.onpaste=e=>{
+  const raw=e.clipboardData.getData('text');
+  if(phoneDigits(raw).length===10){e.preventDefault();input.value=raw;input.oninput()}
+ };
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  if(form.dataset.busy)return;
+  const digits=phoneDigits(input.value);
+  if(!/^[3489]\d{9}$/.test(digits)){
+   status.textContent='Проверьте номер. После +7 нужно ввести 10 цифр российского номера.';
+   input.setAttribute('aria-invalid','true');input.focus();return
+  }
+  const {topic,detail}=form===modalForm?form.dataset:context(form);
+  const payload={name:'',phone:'+7'+digits,topic,page:page+'.html',comment:[form===modalForm?'Консультация':'Форма под первым экраном',detail].filter(Boolean).join('. ')};
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);
+  form.dataset.busy='1';button.disabled=true;input.disabled=true;button.textContent='Отправляем…';status.replaceChildren();
+  try{
+   const res=await fetch('https://cvn-site.romantik-baza.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctrl.signal});
+   if(!res.ok)throw Error();
+   if(res.headers.get('content-type')?.includes('application/json')){
+    const data=await res.json();if(data.ok===false||data.success===false||data.error)throw Error()
+   }
+   form.classList.add('done');input.value='';status.textContent='Заявка принята. Специалист ЦВН перезвонит вам по указанному номеру.';
+  }catch{
+   status.innerHTML='Не удалось подтвердить отправку. <a href="tel:+79884250085">Позвоните в ЦВН</a> или <a href="https://t.me/cvn_estate">напишите в Telegram</a>.'
+  }finally{clearTimeout(timer);delete form.dataset.busy;button.disabled=false;input.disabled=false;button.textContent=label}
+ }
+});
 const panel=$('#steps');
 if(panel){
  const goals=['Продать недвижимость','Вложить средства в объект'];
@@ -84,7 +155,7 @@ if(panel){
     chosen.forEach(i=>add('p',['Уточните остаток задолженности и наличие просрочки.','Укажите, сколько владельцев у недвижимости и как распределены доли.','Расскажите, кем наложено ограничение. От этого зависит возможность продажи.','Для оценки укажите город, тип объекта, площадь и состояние.'][i]))
    }
    add('button',inv?'Запросить объекты':'Оценить объект','pill blue',()=>{
-    sel.selectedIndex=inv?3:selected.has(2)?2:selected.has(0)?1:selected.has(1)?4:0;setup();$('#back').click();f.elements.info.value=note;dlg.showModal()
+    openLead(inv?topics.investoram:selected.has(2)?topics.arest:selected.has(0)?'Ипотека или долги':selected.has(1)?topics.nasledstvo:topics.srochno,note)
    });
    add('a','Подробнее','prev').href=inv?'investoram.html':'vykup.html';
    add('button','Сначала','prev',()=>{step=0;answers=[null,null,null];selected.clear();render()})
@@ -98,9 +169,12 @@ if(calc){
  const fields=$$('.calc input'),fmt=n=>n.toLocaleString('ru-RU');
  const amount=el=>Number(el.value.replace(/\D/g,'').slice(0,12));
  const update=()=>{
-  const [offer,debts,costs]=fields.map(amount),rest=offer-debts-costs;
-  $('.calc output').innerHTML=(!fields[0].value?'Укажите предложение покупателя':(rest<0?'Не хватает':'Останется')+'<b>'+fmt(Math.abs(rest))+' ₽</b>');
+  const [market,debts,costs]=fields.map(amount),offer=Math.round(market*.75),rest=offer-debts-costs;
+  $('#discount').textContent='−'+fmt(market-offer)+' ₽';
+  $('#offer').textContent=fmt(offer)+' ₽';
+  $('.calc output').innerHTML=(!fields[0].value?'Укажите рыночную стоимость':(rest<0?'Не хватает':'Останется')+'<b>'+fmt(Math.abs(rest))+' ₽</b>');
  };
+ update();
  fields.forEach(el=>{
   el.oninput=()=>{el.value=el.value.replace(/\D/g,'').slice(0,12);update()};
   el.onfocus=()=>{el.value=String(amount(el));el.select()};
