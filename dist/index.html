@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CVN — Центр выкупа недвижимости</title>
+<meta name="description" content="Срочный выкуп недвижимости. Обсудите продажу квартиры с долгами или обременением с CVN.">
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+</head>
+<body id="home">
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="logo" viewBox="0 0 135 45"><path fill="#0868ff" d="M1 15 23 1v42H1zm26-14 16 11v31H27z"/><path fill="#101010" d="M11 21 18 16v27h-7z"/><text x="50" y="36" font-family="Arial,sans-serif" font-weight="1000" font-size="37" letter-spacing="-2" fill="white" textLength="84" lengthAdjust="spacingAndGlyphs">CVN</text></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M3 4Q0 10 8 17t13 3l1-4-6-3-2.6 2Q10 13 9 10l2-2-3-6z"/></symbol>
+</defs></svg>
+<header><a class="brand" href="#home"><svg><use href="#logo"/></svg>Центр выкупа<br>недвижимости</a>
+<nav><a href="#home" class="active">Главная</a><a href="#buy">Выкуп</a><a href="#invest">Инвесторам</a><a href="#contacts">Контакты</a></nav>
+<a class="tel" href="tel:+79884250085">+7 988 425-00-85</a><a href="#contacts" class="pill outline"><svg><use href="#phone"/></svg>Связаться</a>
+<button id="menu" aria-label="Меню" aria-expanded="false"><i></i><i></i></button></header>
+<main>
+<section class="hero" aria-label="Варианты выкупа">
+<div class="photos"><img class="show" src="0.webp" alt="Светлая гостиная с видом на город" fetchpriority="high"><img src="1.webp" alt="Фасад жилого дома"><img src="2.webp" alt="Загородный дом"></div>
+<div class="copy" aria-live="polite"><div class="geo"><svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg>Краснодарский край и Крым</div><h1>Срочный выкуп<br>недвижимости</h1>
+<p>Покупаем квартиры, дома, участки и&nbsp;коммерческую недвижимость. Бесплатная оценка за&nbsp;24&nbsp;часа.</p>
+<button class="pill" data-start>Оценить объект</button></div>
+<div class="controls"><button aria-label="Назад"><svg><use href="#arrow"/></svg></button><button aria-label="Вперёд"><svg><use href="#arrow"/></svg></button>
+<span id="count">01</span><div class="track"><i></i></div>03</div>
+</section>
+<div class="art"><svg viewBox="0 0 800 200" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+<section id="buy">
+<h2>В каких ситуациях поможем</h2>
+<div class="cards">
+<button data-start="0"><svg viewBox="0 0 48 48"><circle cx="24" cy="27" r="17"/><path d="M24 10V4m-5 0h10m8 10 4-4M24 17v11l7 4"/></svg>Срочная продажа</button>
+<button data-start="1"><svg viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="5"/><path d="M4 19h40M10 31h9M34 30h4"/></svg>Долги по квартире</button>
+<button data-start="2"><svg viewBox="0 0 48 48"><path d="M6 39V19L23 5l17 14M6 39h10M27 27v-4a6 6 0 0 1 12 0v4"/><rect x="23" y="27" width="20" height="16" rx="3"/><path d="M33 33v4"/></svg>Обременение</button>
+</div></section>
+<section class="split"><img src="1.webp" loading="lazy" alt="Жилой квартал"><div>
+<h2>Как проходит выкуп</h2>
+<details open><summary>Заявка на выкуп</summary>Расскажите, где находится недвижимость, какова её площадь и когда вы хотите завершить продажу.</details>
+<details><summary>Оценка за 24 часа</summary>Бесплатно изучим документы и историю объекта, оценим его в текущем состоянии и назовём сумму выкупа. Делать ремонт не нужно.</details><details><summary>Предложение</summary>Обсудим цену, сроки и порядок расчётов. Если есть долги или ограничения, уточним, что нужно сделать до подписания договора.</details>
+<details><summary>Договор и расчёт</summary>Покупаем за собственные средства. Фиксируем условия в договоре и сопровождаем сделку до регистрации права и полного расчёта. Если собственников несколько, распределяем сумму согласно долям.</details>
+</div></section>
+<section class="split" id="invest"><div><h2>Инвесторам</h2><p>Вы выбираете конкретный объект. Мы проверяем документы, выкупаем недвижимость, организуем ремонт и продажу.</p><p>Участвовать можно из любого региона России. Объект, сумму и условия закрепляем в договоре. Финансовый результат зависит от сделки.</p><button class="pill blue" data-start="3">Запросить объекты</button></div><img src="2.webp" alt="Дом за городом" loading="lazy"></section>
+<section class="region"><h2>Где работаем</h2><p>С 2006 года на рынке недвижимости. Наш офис находится в Краснодаре.</p><details open><summary>Краснодарский край</summary>Краснодар, Анапа, Новороссийск, Геленджик, Сочи</details><details open><summary>Крым</summary>Симферополь, Севастополь, Ялта, Феодосия, Керчь</details></section>
+<section id="contacts"><div><h2>Контакты</h2><p>Краснодар, ул. Восточно-Кругликовская, 24<br>2-й этаж</p><a href="mailto:89884250085x@gmail.com">89884250085x@gmail.com</a></div><div><a class="number" href="tel:+79884250085">+7 988 425-00-85</a><p><a href="https://t.me/cvn_estate">Telegram</a>　<a href="https://max.ru/u/+79884250085">MAX</a>　<a href="https://www.avito.ru/user/3c1ff9a8f042dd2975bcf49bcca540b4/profile?src=sharing">Авито</a></p><button class="pill" data-start="0">Оценить объект</button></div></section>
+</main>
+<footer><a href="#home">© CVN · Центр выкупа недвижимости</a><a href="#home">Наверх</a></footer>
+<dialog aria-labelledby="title"><button aria-label="Закрыть" id="close">×</button><h2 id="title"></h2>
+<form><label>Что вас интересует?<select name="reason"><option>Срочная продажа</option><option>Долги по квартире</option><option>Обременение</option><option>Сотрудничество с CVN</option></select></label>
+<p id="hint"></p>
+<label>Город<input name="city" required maxlength="70" placeholder="Укажите город"></label>
+<label id="info"></label>
+<button class="pill blue">Подготовить обращение</button></form>
+<div id="result" hidden><textarea rows="6" aria-label="Текст обращения"></textarea><p>Откройте письмо, добавьте удобный способ связи и отправьте его в CVN.</p><a class="pill blue" id="send">Открыть почту</a><br><button id="copy">Скопировать текст</button><button id="back">Изменить</button></div>
+</dialog></body></html>
