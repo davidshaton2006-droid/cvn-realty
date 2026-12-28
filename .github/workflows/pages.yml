@@ -1,0 +1,52 @@
+name: Deploy CVN to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate site
+        working-directory: dist
+        run: |
+          node --check app.js
+          for test in ../tests/*.cjs; do node "$test"; done
+          python3 ../tests/audit.py
+      - uses: actions/configure-pages@v5
+        id: pages
+      - name: Prepare site for Pages
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          python3 scripts/prepare_pages.py "$BASE_URL"
+          cd _site
+          python3 ../tests/audit.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish site
+        id: publish
+        uses: actions/deploy-pages@v4
