@@ -10,3 +10,6 @@ dialog{background:#1b1b1b;color:white;border:1px solid #444;border-radius:22px;p
 @media(max-width:1120px){.tel{display:none}}
 @media(max-width:850px){nav{gap:24px}.tel{display:block;margin-left:auto}.outline{margin-left:0}}
 @media(max-width:700px){.copy{padding-top:7cqw}.geo{margin-bottom:6cqw;font-size:14px}.controls{margin-top:56cqw}.tel{display:none}.outline{margin-left:auto}.photos{height:70cqw}.art{margin-bottom:12px}.copy p{font-size:clamp(16px,4.55cqw,22px)}}
+.copy p{min-height:4.08em}.hero .copy{position:relative}.copy h1{width:53cqw}.copy{overflow:hidden}.photos{clip-path:ellipse(100% 105% at 100% 100%)}
+@media(min-width:701px) and (max-width:950px){.copy p{font-size:16px;min-height:5.44em}}
+@media(max-width:700px){.copy h1{width:88cqw;font-size:9.25cqw}.photos{clip-path:ellipse(100% 100% at 78% 100%)}.copy p{min-height:5.44em}.copy{padding-bottom:1px}}
