@@ -32,7 +32,7 @@ function setup(){
 }
 sel.onchange=setup;
 $('#back').onclick=()=>{res.hidden=true;f.hidden=false;$('#copy').textContent='Скопировать текст'};
-$$('[data-start]').forEach(b=>b.onclick=()=>{sel.selectedIndex=Number(b.dataset.start||[0,1,6][idx]);setup();$('#back').click();dlg.showModal()});
+$$('[data-start]').forEach(b=>b.onclick=()=>{if(b.classList.contains('city')) f.elements.city.value=b.textContent;sel.selectedIndex=Number(b.dataset.start||[0,1,6][idx]);setup();$('#back').click();dlg.showModal()});
 $('#close').onclick=()=>dlg.close();
 dlg.onclick=e=>{if(e.target===dlg&&!dlg.matches(':hover'))dlg.close()};
 f.onsubmit=e=>{e.preventDefault();$('#title').textContent='Ваше обращение';$('#result textarea').value='Здравствуйте! Меня интересует '+sel.value.toLowerCase()+'. Город — '+f.elements.city.value.trim()+'. '+f.elements.info.value.trim()+[f.elements.person.value,f.elements.phone.value].filter(Boolean).map(v=>'\n'+v).join('');res.hidden=false;f.hidden=true};
@@ -92,4 +92,18 @@ if(panel){
   if(step)add('button','Назад','prev',()=>{step--;render()})
  }
  render()
+}
+const calc=$('.calc');
+if(calc){
+ const fields=$$('.calc input'),fmt=n=>n.toLocaleString('ru-RU');
+ const amount=el=>Number(el.value.replace(/\D/g,'').slice(0,12));
+ const update=()=>{
+  const [offer,debts,costs]=fields.map(amount),rest=offer-debts-costs;
+  $('.calc output').innerHTML=(!fields[0].value?'Укажите предложение покупателя':(rest<0?'Не хватает':'Останется')+'<b>'+fmt(Math.abs(rest))+' ₽</b>');
+ };
+ fields.forEach(el=>{
+  el.oninput=()=>{el.value=el.value.replace(/\D/g,'').slice(0,12);update()};
+  el.onfocus=()=>{el.value=String(amount(el));el.select()};
+  el.onblur=()=>{if(el.value)el.value=fmt(amount(el));update()}
+ });
 }
