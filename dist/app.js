@@ -58,7 +58,33 @@ active();
 const dlg=$('dialog'), modalForm=dlg.querySelector('form');
 const page=location.pathname.split('/').pop().split('.')[0]||'index';
 const topics={kontakty:'Консультация по выкупу недвижимости',index:'Срочный выкуп недвижимости',vykup:'Срочный выкуп недвижимости',srochno:'Срочная продажа недвижимости',investoram:'Инвестиции в недвижимость',arest:'Продажа с арестом или обременением',nasledstvo:'Наследство и раздел имущества',ipoteka:'Выкуп жилья с ипотекой',pereezd:'Продажа к переезду',dolgi:'Выкуп недвижимости с долгами',raschet:'Расчёт цены выкупа'};
-const pageTopic=topics[page]||topics.index;
+const towns={krasnodar:'Краснодар',kropotkin:'Кропоткин'};
+const kinds={kvartiry:'Выкуп квартиры',doma:'Выкуп дома',uchastki:'Выкуп земельного участка',kommerciya:'Выкуп коммерческой недвижимости'};
+const params=new URLSearchParams(location.search);
+const safeChoice=(list,key)=>Object.hasOwn(list,key)?key:'';
+const town=safeChoice(towns,page)||safeChoice(towns,params.get('city'));
+const kind=safeChoice(kinds,page)||safeChoice(kinds,params.get('object'));
+const isLanding=Object.hasOwn(towns,page)||Object.hasOwn(kinds,page);
+const pageTopic=(isLanding?(kinds[kind]||'Выкуп недвижимости'):topics[page]||topics.index);
+function showSelection(){
+ const extra=Object.hasOwn(kinds,page)?towns[town]:kinds[kind];
+ if(isLanding&&extra){
+  const selection=document.createElement('div'),clear=document.createElement('a');
+  selection.className='chosen';selection.textContent=extra;
+  clear.href=Object.hasOwn(kinds,page)?'#geo':'#objects';clear.textContent='Изменить';selection.append(clear);
+  document.querySelector('.landing button').before(selection);
+ }
+ if(!town&&!kind)return;
+ for(const link of document.querySelectorAll('.cases a,#price a,.area .towns a,#quick a[href="kontakty.html"]')){
+  const target=new URL(link.href);
+  if(target.origin!==location.origin)continue;
+  const slug=target.pathname.split('/').pop().split('.')[0];
+  if(town&&!Object.hasOwn(towns,slug))target.searchParams.set('city',town);
+  if(kind)target.searchParams.set('object',kind);
+  link.href=target.href
+ }
+}
+
 function signalGoal(event,placement){
  if(typeof window==='undefined')return;
  try{(window.dataLayer=window.dataLayer||[]).push({event,placement})}catch{}
@@ -66,9 +92,13 @@ function signalGoal(event,placement){
 function context(button){
  const block=button.closest('section')?.id;
  let topic=pageTopic,detail='';
- if(button.closest('.hero')||block==='quick'||(page==='index'&&button.closest('.dock')))topic=slideTopics[idx];
+ if(button.closest('.hero')||(page==='index'&&block==='quick')||(page==='index'&&button.closest('.dock')))topic=slideTopics[idx];
  if(block==='geo')detail=button.classList.contains('city')?'Город — '+button.textContent:'Другой населённый пункт';
  if(block==='price')detail='Консультация по расчёту стоимости';
+ if(block!=='geo'){
+  const extras=[town?'Город — '+towns[town]:'',kind&&!isLanding?kinds[kind]:'',detail];
+  detail=extras.filter(Boolean).join(' · ');
+ }
  return {topic,detail};
 }
 function openLead(topic,detail=''){
@@ -201,6 +231,7 @@ if(calc){
  });
 }
 
+
 const dock=$('.dock'),first=$('main section');
 const mobile=matchMedia('(max-width:760px)');
 function syncDock(){
@@ -224,3 +255,4 @@ document.addEventListener('click',e=>{
  if(['t.me','max.ru','www.avito.ru'].includes(a.hostname))signalGoal('cvn_message_click',a.hostname);
  if(a.hostname==='yandex.ru')signalGoal('cvn_map_click',placement)
 });
+showSelection();
