@@ -11,6 +11,7 @@ theme.onclick=()=>{
 };
 syncTheme();
 const slideTopics=['Срочный выкуп недвижимости','Выкуп квартиры с долгами','Выкуп жилья с ипотекой','Продажа к переезду','Выкуп без ремонта','Наследство и раздел имущества'];
+const outcomes=[["Поступление", "+3 527 000 ₽", "Продажа квартиры"], ["Расчёт с кредитором", "Долг погашен", "Остаток переведён продавцу"], ["Платёж в банк", "Ипотека закрыта", "Получено подтверждение банка"], ["Сроки согласованы", "Даты закреплены", "Расчёт до переезда"], ["Осмотр завершён", "Цена согласована", "Квартира продана без ремонта"], ["Расчёт завершён", "Деньги получены", "Каждому владельцу — его доля"]];
 let idx=0,x,y; if($('.hero')){const slides=[
 [$('h1').innerHTML,$('.copy p').innerHTML],
 ['Выкуп квартиры<br>с долгами','Расскажите о сумме задолженности и сроках продажи. Обсудим порядок расчётов по сделке.'],
@@ -23,7 +24,13 @@ function change(delta){
  idx=(idx+delta+slides.length)%slides.length;
  $('.hero').dataset.slide=idx;
  const quick=$('#quick form');if(!quick.dataset.busy&&quick.classList.contains('done')){quick.classList.remove('done');quick.querySelector('.response').replaceChildren()}
- $$('.photos img').forEach((el,i)=>el.classList.toggle('show',idx===i));
+ $$('.photos img').forEach((el,i)=>{el.classList.toggle('show',idx===i);el.setAttribute('aria-hidden',i!==idx)});
+ const receipt=$('.outcome');
+ const [event,value,detail]=outcomes[idx];
+ receipt.querySelector('.caption span').textContent=event;
+ receipt.querySelector('b').textContent=value;
+ receipt.querySelector('.reason').textContent=detail;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)receipt.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:380,easing:'ease-out'});
  $('#count').textContent='0'+(idx+1);
  $('.track i').style.transform='translateX('+idx*100+'%)';
  $('h1').innerHTML=slides[idx][0];$('.copy p').innerHTML=slides[idx][1];
